@@ -1,0 +1,32 @@
+name: Test Scan Summary
+
+run-name: 🔒 Test scan run by @${{ github.actor }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      report_url:
+        description: 'Optional custom report URL'
+        required: false
+        default: 'https://example.com/reports/scan'
+
+jobs:
+  test-summary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add scan report to summary
+        run: |
+          echo "## 🔒 Vulnerability Scan Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "📊 [View full vulnerability report](${{ inputs.report_url }}-${{ github.run_id }})" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Severity | Count |" >> $GITHUB_STEP_SUMMARY
+          echo "|----------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Critical | 0     |" >> $GITHUB_STEP_SUMMARY
+          echo "| High     | 2     |" >> $GITHUB_STEP_SUMMARY
+          echo "| Medium   | 5     |" >> $GITHUB_STEP_SUMMARY
+
+      - name: Add annotations
+        run: |
+          echo "::notice title=Vulnerability Report::Full report available at ${{ inputs.report_url }}-${{ github.run_id }}"
+          echo "::warning title=High severity findings::2 high-severity vulnerabilities detected"
